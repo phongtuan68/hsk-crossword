@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIẢI MÃ Ô CHỮ: ĐÓN ĐẦU HSK 3.0 - TIÊN PHONG BỨT PHÁ CÙNG ONBU</title>
+    <style>
+        :root {
+            --primary: #00838f; 
+            --secondary: #00b8d4; 
+            --bg-light: #e0f7fa;
+            --highlight: #b2ebf2;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- MÀN HÌNH NHẬP THÔNG TIN BAN ĐẦU --- */
+        .start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 131, 143, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .start-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .start-box h2 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .start-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid var(--highlight);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .start-box input:focus { border-color: var(--primary); }
+
+        .start-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .start-box button:hover { background: #006064; }
+
+        /* --- GIAO DIỆN CHÍNH --- */
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        h1 span {
+            display: block;
+            font-size: 28px;
+            color: #006064;
+            margin-top: 5px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 30px auto 0;
+            /* Ẩn nội dung trước khi nhập tên */
+            display: none; 
+        }
+
+        .questions-panel {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 184, 212, 0.1);
+        }
+
+        .questions-panel h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .question-item {
+            margin-bottom: 15px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .question-item span.q-num {
+            font-weight: bold;
+            color: var(--primary);
+            background: var(--highlight);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+
+        .crossword-panel {
+            flex: 1.5;
+            min-width: 400px;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 184, 212, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        .row {
+            display: flex;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+
+        .row-number {
+            width: 30px;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: right;
+            margin-right: 15px;
+        }
+
+        .cells-container {
+            display: flex;
+            gap: 6px;
+        }
+
+        .cell {
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid var(--secondary);
+            border-radius: 6px;
+            color: var(--primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .cell:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(0, 184, 212, 0.5);
+        }
+
+        .cell.key-col {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- PHẦN NHẬP ĐÁP ÁN CUỐI CÙNG --- */
+        .final-section {
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 2px dashed var(--secondary);
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .final-section h3 {
+            color: #d32f2f;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .final-section input {
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .final-section button {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .final-section button:hover {
+            background: #b71c1c;
+        }
+
+        #submit-msg {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 800px) {
+            .container { flex-direction: column; display: flex; }
+            #main-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Màn hình yêu cầu nhập thông tin -->
+    <div id="start-overlay" class="start-overlay">
+        <div class="start-box">
+            <h2>ĐĂNG KÝ THAM GIA</h2>
+            <p style="font-size: 14px; color: #555; margin-bottom: 20px;">Vui lòng nhập tên của bạn để hệ thống ghi nhận kết quả.</p>
+            <input type="text" id="p-name" placeholder="Họ và Tên của bạn" required>
+            <button onclick="startGame()">Bắt Đầu Giải Mã</button>
+        </div>
+    </div>
+
+    <h1>GIẢI MÃ Ô CHỮ: ĐÓN ĐẦU HSK 3.0 <br><span>TIÊN PHONG BỨT PHÁ CÙNG ONBU</span></h1>
+
+    <!-- Bao bọc nội dung chính để dễ ẩn/hiện -->
+    <div class="container" id="main-container">
+        <!-- Bảng câu hỏi -->
+        <div class="questions-panel">
+            <h2>Câu hỏi</h2>
+            <div id="questions-list"></div>
+        </div>
+
+        <!-- Bảng ô chữ -->
+        <div class="crossword-panel">
+            <div id="crossword-grid"></div>
+            
+            <!-- Phần nhập đáp án cuối cùng -->
+            <div class="final-section">
+                <h3>TỪ KHÓA CỘT DỌC LÀ GÌ?</h3>
+                <input type="text" id="final-answer" placeholder="Nhập từ khóa" maxlength="30">
+                <button id="submitBtn" onclick="submitResult()">Gửi Kết Quả</button>
+                <p id="submit-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lưu trữ thông tin người chơi
+        let participantInfo = {
+            name: ""
+        };
+
+        // Hàm bắt đầu trò chơi (Ẩn popup, hiện ô chữ)
+        function startGame() {
+            const nameInput = document.getElementById('p-name').value.trim();
+            
+            if (!nameInput) {
+                alert("Vui lòng nhập Họ Tên của bạn để bắt đầu!");
+                return;
+            }
+            
+            participantInfo.name = nameInput;
+            
+            // Ẩn màn hình đăng ký, hiện khung làm bài
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('main-container').style.display = 'flex';
+        }
+
+        const crosswordData = [
+            { answer: "TUVUNG", offset: 4, question: "Yếu tố nào thay đổi và tăng số lượng nhiều nhất trong tiêu chuẩn HSK 3.0?" },
+            { answer: "GIAOTIEP", offset: 3, question: "Mục tiêu cốt lõi của việc học ngoại ngữ và cũng là kỹ năng được HSK 3.0 đặc biệt chú trọng đánh giá tính ứng dụng thực tế là gì?" },
+            { answer: "ZENBOOKS", offset: 3, question: "Đơn vị phân phối uy tín nào đã mang bộ giáo trình HSK 3.0 chuẩn quốc tế về Việt Nam và ra mắt tại sự kiện hôm nay?" },
+            { answer: "BANQUYEN", offset: 2, question: "Bộ giáo trình HSK 3.0 do Zenbooks phân phối là bộ sách ........ duy nhất tại Việt Nam hiện nay?" },
+            { answer: "NGUPHAP", offset: 1, question: "Cùng với chữ Hán và Từ vựng, yếu tố nào được HSK 3.0 bổ sung yêu cầu phân tích chuyên sâu hơn trong các bài thi?" },
+            { answer: "HSKK", offset: 4, question: "Bài thi đánh giá năng lực khẩu ngữ (nói) bắt buộc phải thi kèm khi đăng ký thi HSK từ cấp 3 trở lên tên là gì?" },
+            { answer: "CAOCAP", offset: 2, question: "Bậc cao nhất trong hệ thống HSK 3.0 mới (gồm cấp 7, 8, 9), được thiết kế dành riêng cho chuyên gia và người nghiên cứu chuyên sâu được gọi là bậc gì?" },
+            { answer: "CHUNGCHI", offset: 1, question: "HSK là viết tắt của kỳ thi đánh giá năng lực Hán ngữ, người đạt yêu cầu sẽ được cấp ........ có giá trị quốc tế." },
+            { answer: "TRUNGCAP", offset: 0, question: "Theo tiêu chuẩn HSK 3.0 mới được chia làm '3 bậc 9 cấp', thì các cấp độ 4, 5 và 6 được gộp chung vào giai đoạn/bậc nào?" }
+        ];
+
+        const CELL_WIDTH = 50; 
+        const KEY_COLUMN_INDEX = 4;
+
+        function renderCrossword() {
+            const grid = document.getElementById('crossword-grid');
+            const questionsList = document.getElementById('questions-list');
+
+            crosswordData.forEach((row, rowIndex) => {
+                const qItem = document.createElement('div');
+                qItem.className = 'question-item';
+                qItem.innerHTML = `<span class="q-num">${rowIndex + 1}</span> ${row.question} (${row.answer.length} chữ cái)`;
+                questionsList.appendChild(qItem);
+
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'row';
+
+                const rowNum = document.createElement('div');
+                rowNum.className = 'row-number';
+                rowNum.textContent = rowIndex + 1;
+                rowDiv.appendChild(rowNum);
+
+                const cellsContainer = document.createElement('div');
+                cellsContainer.className = 'cells-container';
+                cellsContainer.style.marginLeft = `${row.offset * CELL_WIDTH}px`;
+
+                for (let i = 0; i < row.answer.length; i++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'cell';
+                    input.maxLength = 1;
+                    
+                    if (row.offset + i === KEY_COLUMN_INDEX) {
+                        input.classList.add('key-col');
+                    }
+
+                    // Sự kiện khi nhập chữ: Tự động nhảy ô tiếp theo, không đổi màu xanh nữa
+                    input.addEventListener('input', (e) => {
+                        input.value = input.value.toUpperCase();
+                        if (input.value && i < row.answer.length - 1) {
+                            cellsContainer.children[i + 1].focus();
+                        }
+                    });
+
+                    // Xử lý nút Backspace để quay lại ô trước
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Backspace' && !input.value && i > 0) {
+                            cellsContainer.children[i - 1].focus();
+                        }
+                    });
+
+                    cellsContainer.appendChild(input);
+                }
+
+                rowDiv.appendChild(cellsContainer);
+                grid.appendChild(rowDiv);
+            });
+        }
+
+        // HÀM XỬ LÝ GỬI KẾT QUẢ CUỐI CÙNG
+        function submitResult() {
+            const finalAnswer = document.getElementById('final-answer').value.trim().toUpperCase();
+            const msgEl = document.getElementById('submit-msg');
+            const btn = document.getElementById('submitBtn');
+
+            // 1. Kiểm tra xem người dùng đã nhập gì chưa
+            if (!finalAnswer) {
+                msgEl.textContent = "Vui lòng nhập từ khóa bí mật!";
+                msgEl.style.color = "#d32f2f";
+                return;
+            }
+
+            // 2. Không cần kiểm tra đáp án đúng/sai, cho phép gửi luôn
+            msgEl.textContent = "Đang gửi kết quả...";
+            msgEl.style.color = "var(--primary)";
+            btn.disabled = true;
+
+            const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzLBWZlFzz9C5qmJI-YFCnap47kvZBhxMAXSJeAyisM7Zu7ATCwjKedR1sga3WZd_K_/exec";
+
+            const data = {
+                Ten: participantInfo.name,
+                DapAn: finalAnswer,
+                ThoiGian: new Date().toLocaleString('vi-VN')
+            };
+
+            fetch(WEBHOOK_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                msgEl.textContent = "✅ Xuất sắc! Kết quả của bạn đã được ghi nhận.";
+                msgEl.style.color = "green";
+                document.getElementById('final-answer').readOnly = true;
+            })
+            .catch(error => {
+                msgEl.textContent = "❌ Có lỗi kết nối, vui lòng thử lại!";
+                msgEl.style.color = "red";
+                btn.disabled = false;
+            });
+        }
+
+        window.onload = renderCrossword;
+    </script>
+</body>
+</html>
